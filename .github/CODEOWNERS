@@ -1,0 +1,4 @@
+# Toda mudança precisa da revisão do mantenedor. Arquivos sensíveis (rede, regras, workflows) também.
+* @flpmarcos
+/.github/ @flpmarcos
+/server/egress-guard.js @flpmarcos

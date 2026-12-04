@@ -1,0 +1,15 @@
+name: Feature or new check / Ideia ou nova verificação
+description: Suggest an improvement. Checks must stay passive. / Sugira uma melhoria. As verificações precisam continuar passivas.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What and why / O quê e por quê
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Public signal or data source / Sinal público ou fonte de dados
+      description: Which header, DNS record or free data source would it use? / Qual cabeçalho, registro DNS ou fonte gratuita?

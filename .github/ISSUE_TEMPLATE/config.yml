@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / Falha de segurança
+    url: https://github.com/flp-tech-solutions/yoppi-scanner/security/advisories/new
+    about: Report privately, never in a public issue. / Relate em privado, nunca numa issue pública.
+  - name: Hosted version / Versão hospedada
+    url: https://scanner.yoppi.com.br
+    about: Try the scanner online. / Use o scanner online.

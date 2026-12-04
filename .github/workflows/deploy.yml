@@ -1,0 +1,62 @@
+# Publica scanner.yoppi.com.br. Só roda em main (código que já passou por pull request revisado) e no ambiente
+# "production", cujos segredos não ficam disponíveis para pull requests nem para forks. A imagem é construída aqui,
+# testada por dentro e enviada por SSH; a chave só consegue rodar o script de recebimento no servidor.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'flp-tech-solutions/yoppi-scanner'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://scanner.yoppi.com.br
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run typecheck
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Build image
+        run: |
+          set -euo pipefail
+          docker buildx build --load --cache-from type=gha,scope=scanner --cache-to type=gha,mode=max,scope=scanner \
+            -t "yoppi/scanner:${GITHUB_SHA::7}" .
+      - name: Egress guard and checks inside the image
+        run: docker run --rm "yoppi/scanner:${GITHUB_SHA::7}" node server/egress-guard.smoke.js
+      - name: Ship to the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_SHA::7}"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          docker save "yoppi/scanner:$tag" | gzip -1 | \
+            ssh -i ~/.ssh/deploy -p "$DEPLOY_PORT" -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "scanner $tag"
+          rm -f ~/.ssh/deploy

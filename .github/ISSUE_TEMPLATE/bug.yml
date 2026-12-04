@@ -1,0 +1,24 @@
+name: Bug report / Relatar problema
+description: Something does not work as expected. / Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Include the domain you analyzed only if it is public and yours. / Inclua o domínio só se for público e seu.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / O que você esperava?
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit / Versão ou commit
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where / Onde
+      options: [Web interface, CLI, MCP server, Docker, Hosted (scanner.yoppi.com.br)]
