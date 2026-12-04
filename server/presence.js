@@ -3,7 +3,9 @@
 // usado em memoria, enquanto a conexao existe, para limitar quantas abas uma mesma origem soma ao contador.
 const MAX_PER_IP = 3;
 const MAX_TOTAL = 5000;
-const HEARTBEAT_MS = 25000;
+// Atras de proxy (Cloudflare) o servidor so percebe a aba fechada quando escreve na conexao: 10 s deixa o numero
+// quase instantaneo, a poucos bytes por visitante.
+const HEARTBEAT_MS = 10000;
 
 const clients = new Set();
 const perIp = new Map();
