@@ -8,6 +8,7 @@ import { Logo } from './components/Brand';
 import { WorldPanel } from './components/WorldPanel';
 import { LiveFeed } from './components/LiveFeed';
 import { ScanReport } from './components/ScanReport';
+import { PresenceBadge } from './components/PresenceBadge';
 
 type MobileTab = 'mundo' | 'agora' | 'camadas' | 'analise';
 
@@ -182,6 +183,8 @@ export function App() {
       <aside className="panel right" aria-label={scan ? `Análise de ${scan.host}` : 'Acontecendo agora'}>
         {scan ? <ScanReport scan={scan} onClose={closeScan} /> : <LiveFeed quakes={quakes} events={events} scans={scans} services={services} onFly={fly} />}
       </aside>
+
+      <PresenceBadge />
 
       <nav className={`dock ${layersOpen ? 'open' : ''}`} aria-label="Camadas do globo">
         <button type="button" className="dock-toggle" aria-expanded={layersOpen} aria-controls="layer-list" onClick={() => setLayersOpen((v) => !v)}>
