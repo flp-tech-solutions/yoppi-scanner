@@ -1,0 +1,49 @@
+{
+  "name": "yoppi-scanner",
+  "type": "module",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Live 3D world globe and passive website security scanner, with post-quantum TLS check, CLI and MCP server.",
+  "homepage": "https://scanner.yoppi.com.br",
+  "license": "MIT",
+  "bin": {
+    "yoppi-scanner": "bin/yoppi-scanner.js",
+    "yoppi-scanner-mcp": "bin/yoppi-scanner-mcp.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "scan": "node bin/yoppi-scanner.js",
+    "mcp": "node bin/yoppi-scanner-mcp.js",
+    "dev": "vite",
+    "dev:api": "node --watch server.js",
+    "build": "tsc --noEmit -p web && vite build",
+    "typecheck": "tsc --noEmit -p web",
+    "test": "node --test server/*.test.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.0",
+    "psl": "^1.15.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "globe.gl": "^2.46.2",
+    "lucide-react": "^1.7.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "satellite.js": "^7.0.0",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0"
+  }
+}
