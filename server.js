@@ -13,6 +13,7 @@ import { recentScans, scan } from './server/scan.js';
 import { siteForAi, worldForAi, worldTextForAi } from './server/ai.js';
 import { TargetError } from './server/target.js';
 import { installEgressGuard } from './server/egress-guard.js';
+import { presenceHandler } from './server/presence.js';
 
 dotenv.config();
 installEgressGuard();
@@ -67,6 +68,8 @@ app.get('/api/world/logo/:id', async (req, res) => {
   if (!image) return res.status(404).end();
   res.set({ 'Content-Type': image.type, 'Cache-Control': 'public, max-age=86400' }).send(image.body);
 });
+// Pessoas com o Scanner aberto agora (SSE; so a contagem, nada e gravado).
+app.get('/api/presence', presenceHandler);
 app.get('/api/world/scans', (req, res) => res.set('Cache-Control', 'no-store').json({ at: Date.now(), items: recentScans() }));
 app.get('/api/world/weather', send((req) => {
   const lat = Number(req.query.lat);

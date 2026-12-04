@@ -1,7 +1,7 @@
 {
   "name": "yoppi-scanner",
   "type": "module",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Live 3D world globe and passive website security scanner, with post-quantum TLS check, CLI and MCP server.",
   "homepage": "https://scanner.yoppi.com.br",
