@@ -2,6 +2,9 @@
 // conexoes abertas e avisa todos quando o numero muda. Nada e gravado: nem IP, nem cookie, nem historico. O IP so e
 // usado em memoria, enquanto a conexao existe, para limitar quantas abas uma mesma origem soma ao contador.
 const MAX_PER_IP = 3;
+// Conexoes abertas aceitas por origem: folga para escritorios e operadoras moveis atras de um IP so, sem deixar uma
+// origem ocupar todas as vagas.
+const MAX_CONNECTIONS_PER_IP = 50;
 const MAX_TOTAL = 5000;
 // Atras de proxy (Cloudflare) o servidor so percebe a aba fechada quando escreve na conexao: 10 s deixa o numero
 // quase instantaneo, a poucos bytes por visitante.
@@ -33,6 +36,7 @@ const schedule = () => {
 export function presenceHandler(req, res) {
   if (clients.size >= MAX_TOTAL) return res.status(503).end();
   const ip = req.ip || 'desconhecido';
+  if ((perIp.get(ip) || 0) >= MAX_CONNECTIONS_PER_IP) return res.status(429).end();
   res.set({
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-store',

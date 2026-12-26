@@ -5,7 +5,7 @@ import { presenceHandler, viewersNow } from './presence.js';
 
 function connect(ip) {
   const req = Object.assign(new EventEmitter(), { ip });
-  const res = { writes: [], set() { return this; }, status() { return this; }, end() {}, flushHeaders() {}, write(m) { this.writes.push(m); } };
+  const res = { writes: [], set() { return this; }, status(code) { this.code = code; return this; }, end() {}, flushHeaders() {}, write(m) { this.writes.push(m); } };
   presenceHandler(req, res);
   return { close: () => req.emit('close'), res };
 }
@@ -19,5 +19,14 @@ test('conta pessoas agora, no máximo 3 abas por IP, e diminui quando a aba fech
   a.forEach((c) => c.close());
   assert.equal(viewersNow(), 1);
   b.close();
+  assert.equal(viewersNow(), 0);
+});
+
+test('uma origem não ocupa mais de 50 conexões, e as outras continuam entrando', () => {
+  const open = Array.from({ length: 50 }, () => connect('203.0.113.8'));
+  assert.equal(connect('203.0.113.8').res.code, 429);
+  const other = connect('198.51.100.10');
+  assert.equal(other.res.code, undefined);
+  [...open, other].forEach((c) => c.close());
   assert.equal(viewersNow(), 0);
 });

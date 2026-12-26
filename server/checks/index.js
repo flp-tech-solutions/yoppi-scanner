@@ -2,7 +2,7 @@
 // invasões. A página principal, o caminho por HTTP e a conexão TLS são buscados uma vez só e compartilhados.
 import dns from 'dns/promises';
 import { Resolver } from 'dns/promises';
-import * as cheerio from 'cheerio';
+import { parseHtml } from '../html.js';
 import psl from 'psl';
 import { fetchJson, fetchPage } from './http.js';
 import { postQuantumProbe, tlsInfo } from './tls.js';
@@ -148,22 +148,22 @@ export const CHECKS = [
     async run(ctx) {
       const page = await ctx.page();
       if (!page.url.startsWith('https:') || !/html/i.test(page.headers.get('content-type') || '')) return { analyzed: false };
-      const $ = cheerio.load(page.body);
+      const html = parseHtml(page.body);
       const origin = new URL(page.url).host;
       const insecure = new Set();
-      $('script[src], link[rel="stylesheet"][href], img[src], iframe[src], audio[src], video[src], source[src]').each((_, el) => {
-        const value = $(el).attr('src') || $(el).attr('href') || '';
+      for (const { attribs } of html.all('script[src], link[rel="stylesheet"][href], img[src], iframe[src], audio[src], video[src], source[src]')) {
+        const value = attribs.src || attribs.href || '';
         if (/^http:\/\//i.test(value)) insecure.add(value.slice(0, 120));
-      });
-      const forms = $('form[action]').toArray().map((el) => $(el).attr('action') || '').filter((a) => /^http:\/\//i.test(a));
-      const external = $('script[src]').toArray().filter((el) => {
+      }
+      const forms = html.all('form[action]').map((el) => el.attribs.action).filter((a) => /^http:\/\//i.test(a));
+      const external = html.all('script[src]').filter((el) => {
         try {
-          return new URL($(el).attr('src'), page.url).host !== origin;
+          return new URL(el.attribs.src, page.url).host !== origin;
         } catch {
           return false;
         }
       });
-      const withoutSri = external.filter((el) => !$(el).attr('integrity')).length;
+      const withoutSri = external.filter((el) => !el.attribs.integrity).length;
       return { analyzed: true, mixedContent: [...insecure].slice(0, 10), mixedCount: insecure.size, insecureForms: forms.length, externalScripts: external.length, externalWithoutSri: withoutSri };
     },
   },
@@ -325,10 +325,10 @@ export const CHECKS = [
     category: 'Detalhes',
     async run(ctx) {
       const page = await ctx.page();
-      const $ = cheerio.load(page.body);
-      const meta = (selector) => $(selector).attr('content')?.trim() || undefined;
+      const html = parseHtml(page.body);
+      const meta = (selector) => html.attr(selector, 'content')?.trim() || undefined;
       return {
-        title: $('title').first().text().trim().slice(0, 200) || meta('meta[property="og:title"]'),
+        title: html.text('title').trim().slice(0, 200) || meta('meta[property="og:title"]'),
         description: meta('meta[name="description"]') || meta('meta[property="og:description"]'),
         image: meta('meta[property="og:image"]'),
       };
