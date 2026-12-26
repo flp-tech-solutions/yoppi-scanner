@@ -14,6 +14,7 @@ import { siteForAi, worldForAi, worldTextForAi } from './server/ai.js';
 import { TargetError } from './server/target.js';
 import { installEgressGuard } from './server/egress-guard.js';
 import { presenceHandler } from './server/presence.js';
+import { securityHeaders } from './server/security-headers.js';
 
 dotenv.config();
 installEgressGuard();
@@ -26,15 +27,8 @@ const client = path.join(root, 'dist', 'client');
 app.disable('x-powered-by');
 app.set('trust proxy', process.env.TRUST_PROXY ? (/^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY) : 2);
 app.use(cors({ origin: process.env.API_CORS_ORIGIN || false }));
-app.use((req, res, next) => {
-  res.set({
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'X-Frame-Options': 'SAMEORIGIN',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  });
-  next();
-});
+const indexHtml = path.join(client, 'index.html');
+app.use(securityHeaders(fs.existsSync(indexHtml) ? fs.readFileSync(indexHtml, 'utf8') : ''));
 
 const scanLimit = rateLimit({
   windowMs: 10 * 60 * 1000,
@@ -132,7 +126,7 @@ if (fs.existsSync(client)) {
   app.use(express.static(client, { index: false, maxAge: '1h', setHeaders: (res, file) => {
     if (file.includes(`${path.sep}assets${path.sep}`)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
   } }));
-  app.get(/^\/(?!api\/).*/, (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(client, 'index.html')));
+  app.get(/^\/(?!api\/).*/, (req, res) => res.set('Cache-Control', 'no-cache').sendFile(indexHtml));
 } else {
   app.get('/', (req, res) => res.status(503).send('Interface não compilada: rode npm run build.'));
 }
